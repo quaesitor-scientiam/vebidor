@@ -42,10 +42,11 @@ pub fn (s MobileSession) activate_app(app_id string) ! {
 			comp := s.resolve_launch_component(app_id) or {
 				// Fallback: monkey launches by package alone. Its exit code
 				// is unreliable, so don't gate on it.
-				s.adb_prefix_exec_soft('shell monkey -p ${app_id} -c android.intent.category.LAUNCHER 1')
+				s.adb_prefix_exec_soft(['shell', 'monkey', '-p', app_id, '-c',
+					'android.intent.category.LAUNCHER', '1'])
 				return
 			}
-			s.adb_exec('shell am start -n ${comp}')!
+			s.adb_exec(['shell', 'am', 'start', '-n', comp])!
 		}
 	}
 }
@@ -53,7 +54,7 @@ pub fn (s MobileSession) activate_app(app_id string) ! {
 // resolve_launch_component asks the package manager for the package's
 // launchable activity, returning a `package/activity` component string.
 fn (s MobileSession) resolve_launch_component(app_id string) !string {
-	out := s.adb_capture('shell cmd package resolve-activity --brief ${app_id}')!
+	out := s.adb_capture(['shell', 'cmd', 'package', 'resolve-activity', '--brief', app_id])!
 	lines := out.split_into_lines().filter(it.trim_space() != '')
 	if lines.len > 0 {
 		last := lines.last().trim_space()
@@ -74,7 +75,7 @@ pub fn (s MobileSession) terminate_app(app_id string) ! {
 			s.post_void('/session/${s.session_id}/wda/apps/terminate', bundle_payload(app_id))!
 		}
 		.android {
-			s.adb_exec('shell am force-stop ${app_id}')!
+			s.adb_exec(['shell', 'am', 'force-stop', app_id])!
 		}
 	}
 }
@@ -97,17 +98,17 @@ pub fn (s MobileSession) query_app_state(app_id string) !AppState {
 			}
 		}
 		.android {
-			pkgs := s.adb_capture('shell pm list packages ${app_id}')!
+			pkgs := s.adb_capture(['shell', 'pm', 'list', 'packages', app_id])!
 			if !pkgs.contains('package:${app_id}') {
 				return AppState.not_installed
 			}
 			// `pidof` exits 1 when the process isn't found — that's the
 			// "not running" signal, not an error, so capture softly.
-			pid := s.adb_capture_soft('shell pidof ${app_id}').trim_space()
+			pid := s.adb_capture_soft(['shell', 'pidof', app_id]).trim_space()
 			if pid == '' {
 				return AppState.not_running
 			}
-			top := s.adb_capture('shell dumpsys activity activities')!
+			top := s.adb_capture(['shell', 'dumpsys', 'activity', 'activities'])!
 			for line in top.split_into_lines() {
 				if line.contains('topResumedActivity') || line.contains('ResumedActivity') {
 					if line.contains(app_id) {
@@ -134,7 +135,7 @@ pub fn (s MobileSession) background_app(seconds int) ! {
 			s.post_void('/session/${s.session_id}/wda/deactivateApp', json.Any(params))!
 		}
 		.android {
-			s.adb_exec('shell input keyevent KEYCODE_HOME')!
+			s.adb_exec(['shell', 'input', 'keyevent', 'KEYCODE_HOME'])!
 			if seconds >= 0 {
 				time.sleep(seconds * time.second)
 				if s.app_id != '' {
@@ -155,7 +156,7 @@ pub fn (s MobileSession) install_app(path string) ! {
 	if !os.exists(path) {
 		return error('install_app: file not found: ${path}')
 	}
-	s.adb_exec('install -r ${path}')!
+	s.adb_exec(['install', '-r', path])!
 }
 
 // remove_app uninstalls an app by id. Android only (`adb uninstall`);
@@ -164,7 +165,7 @@ pub fn (s MobileSession) remove_app(app_id string) ! {
 	if s.platform != .android {
 		return error('remove_app is Android-only; on iOS use `xcrun simctl uninstall <udid> ${app_id}` (Simulator) or go-ios (device)')
 	}
-	s.adb_exec('uninstall ${app_id}')!
+	s.adb_exec(['uninstall', app_id])!
 }
 
 // bundle_payload builds the `{bundleId: ...}` body WDA's app endpoints take.
@@ -174,43 +175,45 @@ fn bundle_payload(bundle_id string) json.Any {
 	return json.Any(params)
 }
 
-// adb_prefix returns the adb invocation targeting this session's device,
-// e.g. `adb -s emulator-5554`. Falls back to bare `adb` when no udid is
-// stored (single-device case).
-fn (s MobileSession) adb_prefix() string {
+// adb_argv returns the full argument vector for an adb subcommand targeting
+// this session's device, e.g. `[adb, -s, emulator-5554, shell, wm, size]`.
+// Omits `-s <udid>` when no udid is stored (single-device case). No shell is
+// involved: each element reaches adb as one argument.
+fn (s MobileSession) adb_argv(args []string) []string {
 	adb := detect_adb() or { 'adb' }
-	return if s.device_udid != '' { '${adb} -s ${s.device_udid}' } else { adb }
+	mut argv := [adb]
+	if s.device_udid != '' {
+		argv << ['-s', s.device_udid]
+	}
+	argv << args
+	return argv
 }
 
 // adb_exec runs an adb subcommand and errors on non-zero exit.
-fn (s MobileSession) adb_exec(args string) ! {
-	cmd := '${s.adb_prefix()} ${args}'
-	r := os.execute(cmd)
-	if r.exit_code != 0 {
-		return error('adb failed (exit ${r.exit_code}): ${cmd}\n${r.output.trim_space()}')
-	}
+fn (s MobileSession) adb_exec(args []string) ! {
+	s.adb_capture(args)!
 }
 
 // adb_prefix_exec_soft runs an adb subcommand and ignores its exit code —
 // for tools like `monkey` that return non-zero even on success.
-fn (s MobileSession) adb_prefix_exec_soft(args string) {
-	os.execute('${s.adb_prefix()} ${args}')
+fn (s MobileSession) adb_prefix_exec_soft(args []string) {
+	os.exec(s.adb_argv(args))
 }
 
-// adb_capture runs an adb subcommand and returns its stdout, erroring on
-// non-zero exit.
-fn (s MobileSession) adb_capture(args string) !string {
-	cmd := '${s.adb_prefix()} ${args}'
-	r := os.execute(cmd)
+// adb_capture runs an adb subcommand and returns its combined
+// stdout+stderr, erroring on non-zero exit.
+fn (s MobileSession) adb_capture(args []string) !string {
+	argv := s.adb_argv(args)
+	r := os.exec(argv)
 	if r.exit_code != 0 {
-		return error('adb failed (exit ${r.exit_code}): ${cmd}\n${r.output.trim_space()}')
+		return error('adb failed (exit ${r.exit_code}): ${argv.join(' ')}\n${r.output.trim_space()}')
 	}
 	return r.output
 }
 
-// adb_capture_soft runs an adb subcommand and returns its stdout
-// regardless of exit code — for probes like `pidof` that signal state
-// through a non-zero exit rather than an error.
-fn (s MobileSession) adb_capture_soft(args string) string {
-	return os.execute('${s.adb_prefix()} ${args}').output
+// adb_capture_soft runs an adb subcommand and returns its combined
+// stdout+stderr regardless of exit code — for probes like `pidof` that
+// signal state through a non-zero exit rather than an error.
+fn (s MobileSession) adb_capture_soft(args []string) string {
+	return os.exec(s.adb_argv(args)).output
 }

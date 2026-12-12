@@ -103,7 +103,8 @@ fn get_edge_version() ?string {
 	// Try registry first (most reliable method)
 	// HKEY_CURRENT_USER\Software\Microsoft\Edge\BLBeacon
 	// Use pwsh instead of powershell for better compatibility
-	reg_result := os.execute('pwsh -NoProfile -Command "(Get-ItemProperty -Path \'HKCU:\\SOFTWARE\\Microsoft\\Edge\\BLBeacon\' -ErrorAction SilentlyContinue).version"')
+	reg_result := os.exec(['pwsh', '-NoProfile', '-Command',
+		r"(Get-ItemProperty -Path 'HKCU:\SOFTWARE\Microsoft\Edge\BLBeacon' -ErrorAction SilentlyContinue).version"])
 	if reg_result.exit_code == 0 {
 		version := reg_result.output.trim_space()
 		// Verify it looks like a version number
@@ -120,7 +121,8 @@ fn get_edge_version() ?string {
 	}
 
 	// Try HKEY_LOCAL_MACHINE as fallback
-	reg_lm := os.execute('pwsh -NoProfile -Command "(Get-ItemProperty -Path \'HKLM:\\SOFTWARE\\Microsoft\\Edge\\BLBeacon\' -ErrorAction SilentlyContinue).version"')
+	reg_lm := os.exec(['pwsh', '-NoProfile', '-Command',
+		r"(Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Edge\BLBeacon' -ErrorAction SilentlyContinue).version"])
 	if reg_lm.exit_code == 0 {
 		version := reg_lm.output.trim_space()
 		if version.len > 0 && version != '' && version.contains('.') {
@@ -148,7 +150,7 @@ fn try_edge_version_fallback() ?string {
 	for edge_path in edge_paths {
 		if os.exists(edge_path) {
 			// Try using Edge itself to report version
-			ver_result := os.execute('"${edge_path}" --version')
+			ver_result := os.exec([edge_path, '--version'])
 			if ver_result.exit_code == 0 {
 				output := ver_result.output.trim_space()
 				// Output format: "Microsoft Edge 131.0.2903.112"
@@ -171,7 +173,7 @@ fn try_edge_version_fallback() ?string {
 
 fn get_edgedriver_version(edgedriver_path string) ?string {
 	// Run EdgeDriver with --version flag
-	result := os.execute('pwsh -NoProfile -Command "${edgedriver_path} --version"')
+	result := os.exec([edgedriver_path, '--version'])
 	if result.exit_code == 0 {
 		// Output format: "Microsoft Edge WebDriver 141.0.3537.57 (abc123...)"
 		// or "MSEdgeDriver 131.0.2903.112 (abc123...)"

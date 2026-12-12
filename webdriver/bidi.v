@@ -225,8 +225,10 @@ pub fn (mut b BiDi) wait_for_event(event string, timeout_ms int) !json.Any {
 	ch := chan json.Any{cap: 1}
 	b.on_sync(event, fn [ch] (params json.Any) {
 		select {
-			ch <- params {}
-			else {}
+			ch <- params {
+			}
+			else {
+			}
 		}
 	})
 	b.subscribe([event])!
@@ -239,7 +241,8 @@ pub fn (mut b BiDi) wait_for_event(event string, timeout_ms int) !json.Any {
 			out = v
 			got = true
 		}
-		tmo {}
+		tmo {
+		}
 	}
 	if !got {
 		return error('wait_for_event ${event} timed out after ${timeout_ms}ms')

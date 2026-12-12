@@ -112,7 +112,7 @@ pub fn (s &MobileSession) get_by_role(role MobileRole, name string) MobileLocato
 				s.class_chain('**/${ios_type}')
 			} else {
 				esc := escape_predicate(name)
-				s.class_chain('**/${ios_type}[`label == \'${esc}\' OR name == \'${esc}\' OR value == \'${esc}\'`]')
+				s.class_chain("**/${ios_type}[`label == '${esc}' OR name == '${esc}' OR value == '${esc}'`]")
 			}
 		}
 		.android {

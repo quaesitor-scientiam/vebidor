@@ -69,8 +69,8 @@ fn is_macos() bool {
 // command_on_path returns true if `cmd` resolves on PATH. Used to detect
 // `go-ios` before attempting to invoke it.
 fn command_on_path(cmd string) bool {
-	probe := if is_macos() || os.user_os() == 'linux' { 'which ${cmd}' } else { 'where ${cmd}' }
-	res := os.execute(probe)
+	finder := if is_macos() || os.user_os() == 'linux' { 'which' } else { 'where' }
+	res := os.exec([finder, cmd])
 	return res.exit_code == 0
 }
 
@@ -83,7 +83,7 @@ pub fn boot_simulator(udid string) ! {
 	if udid == '' {
 		return error('boot_simulator: udid required (use `xcrun simctl list devices` to find one).')
 	}
-	res := os.execute('xcrun simctl boot ${udid}')
+	res := os.exec(['xcrun', 'simctl', 'boot', udid])
 	if res.exit_code == 0 {
 		return
 	}
@@ -107,8 +107,7 @@ pub fn start_wda_simulator(udid string, xctestrun string) !&os.Process {
 		return error('start_wda_simulator: udid required.')
 	}
 	if xctestrun == '' {
-		return error(
-			'start_wda_simulator: xctestrun path required. Build WebDriverAgentRunner once with\n' +
+		return error('start_wda_simulator: xctestrun path required. Build WebDriverAgentRunner once with\n' +
 			'  xcodebuild -project WebDriverAgent.xcodeproj -scheme WebDriverAgentRunner \\\n' +
 			'    -destination "platform=iOS Simulator,name=iPhone 15" build-for-testing\n' +
 			'then point IOSOptions.wda_xctestrun at the WebDriverAgentRunner_*.xctestrun produced.')
@@ -148,7 +147,7 @@ pub fn start_wda_device(udid string, ipa string, port int) ![]&os.Process {
 		// Idempotent — go-ios skips a build that's already installed at the
 		// same version. Ignore exit code; real failures surface later in
 		// runwda.
-		os.execute('ios install --path ${ipa} --udid ${udid}')
+		os.exec(['ios', 'install', '--path', ipa, '--udid', udid])
 	}
 	mut runwda := os.new_process('ios')
 	runwda.set_args(['runwda', '--udid', udid])

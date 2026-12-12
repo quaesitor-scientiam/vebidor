@@ -213,7 +213,7 @@ pub fn (mut s MobileSession) perform_action(a webdriver.RecordedAction) ! {
 // screen_size returns the device's physical screen size in pixels, parsed from
 // `adb shell wm size`. Android only.
 pub fn (s MobileSession) screen_size() !(int, int) {
-	out := s.adb_capture('shell wm size')!
+	out := s.adb_capture(['shell', 'wm', 'size'])!
 	w, h := parse_screen_size(out)
 	if w == 0 || h == 0 {
 		return error('could not parse screen size from `wm size`: ${out.trim_space()}')
@@ -226,7 +226,7 @@ pub fn (s MobileSession) screen_size() !(int, int) {
 // 0..32767); scale_point converts raw touch coords to screen pixels using
 // them. Android only.
 pub fn (s MobileSession) touch_axis_max() !(int, int) {
-	out := s.adb_capture('shell getevent -lp')!
+	out := s.adb_capture(['shell', 'getevent', '-lp'])!
 	mx, my := parse_touch_max(out)
 	return mx, my
 }

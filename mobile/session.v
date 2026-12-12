@@ -54,10 +54,11 @@ pub mut:
 	bridge_procs []&os.Process
 	owns_bridge  bool
 
-	// Shell commands run during close() after bridge processes are killed.
+	// Commands run during close() after bridge processes are killed, one
+	// argument vector per command (program first; no shell is involved).
 	// Android uses this to release `adb forward` and force-stop the
 	// UiAutomator2-server instrumentation. iOS doesn't need it.
-	on_close_cmds []string
+	on_close_cmds [][]string
 }
 
 // close ends the backend session (DELETE /session/{id}), kills any bridge
@@ -74,7 +75,7 @@ pub fn (mut s MobileSession) close() {
 			p.close()
 		}
 	}
-	for cmd in s.on_close_cmds {
-		os.execute(cmd)
+	for argv in s.on_close_cmds {
+		os.exec(argv)
 	}
 }

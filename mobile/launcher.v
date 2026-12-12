@@ -231,8 +231,8 @@ fn launch_android_spawn(opts AndroidOptions) !MobileSession {
 	// the kernel will reclaim everything when adb dies.
 	adb := detect_adb() or { 'adb' }
 	s.on_close_cmds = [
-		'${adb} -s ${opts.udid} forward --remove tcp:${port}',
-		'${adb} -s ${opts.udid} shell am force-stop ${uia2_server_pkg}',
+		[adb, '-s', opts.udid, 'forward', '--remove', 'tcp:${port}'],
+		[adb, '-s', opts.udid, 'shell', 'am', 'force-stop', uia2_server_pkg],
 	]
 	return s
 }

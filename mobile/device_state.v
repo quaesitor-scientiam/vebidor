@@ -30,7 +30,7 @@ pub fn (s MobileSession) lock() ! {
 			s.post_void('/session/${s.session_id}/wda/lock', empty_payload())!
 		}
 		.android {
-			s.adb_exec('shell input keyevent 223')!
+			s.adb_exec(['shell', 'input', 'keyevent', '223'])!
 		}
 	}
 }
@@ -47,8 +47,8 @@ pub fn (s MobileSession) unlock() ! {
 			s.post_void('/session/${s.session_id}/wda/unlock', empty_payload())!
 		}
 		.android {
-			s.adb_exec('shell input keyevent 224')!
-			s.adb_exec('shell wm dismiss-keyguard')!
+			s.adb_exec(['shell', 'input', 'keyevent', '224'])!
+			s.adb_exec(['shell', 'wm', 'dismiss-keyguard'])!
 		}
 	}
 }
@@ -66,9 +66,9 @@ pub fn (s MobileSession) is_locked() !bool {
 			return resp.value
 		}
 		.android {
-			power := s.adb_capture_soft('shell dumpsys power')
+			power := s.adb_capture_soft(['shell', 'dumpsys', 'power'])
 			asleep := power.contains('mWakefulness=Asleep') || power.contains('mWakefulness=Dozing')
-			win := s.adb_capture_soft('shell dumpsys window')
+			win := s.adb_capture_soft(['shell', 'dumpsys', 'window'])
 			keyguard := win.contains('isKeyguardShowing=true')
 			return asleep || keyguard
 		}
@@ -89,14 +89,15 @@ pub fn (s MobileSession) set_geolocation(latitude f64, longitude f64, altitude f
 			if s.device_udid == '' {
 				return error('set_geolocation on iOS needs the Simulator udid; only sessions launched via launch_ios(.simulator)/(.device) carry it')
 			}
-			r := os.execute('xcrun simctl location ${s.device_udid} set ${latitude},${longitude}')
+			r := os.exec(['xcrun', 'simctl', 'location', s.device_udid, 'set',
+				'${latitude},${longitude}'])
 			if r.exit_code != 0 {
 				return error('simctl location failed (exit ${r.exit_code}): ${r.output.trim_space()}')
 			}
 		}
 		.android {
 			// emulator console wants longitude first, then latitude.
-			s.adb_exec('emu geo fix ${longitude} ${latitude} ${altitude}')!
+			s.adb_exec(['emu', 'geo', 'fix', longitude.str(), latitude.str(), altitude.str()])!
 		}
 	}
 }
@@ -123,19 +124,19 @@ pub fn (s MobileSession) set_network_condition(cond NetworkCondition) ! {
 		return error('set_network_condition is Android-only; iOS has no per-session network throttling (use the host Network Link Conditioner)')
 	}
 	if am := cond.airplane_mode {
-		s.adb_exec('shell cmd connectivity airplane-mode ${enable_disable(am)}')!
+		s.adb_exec(['shell', 'cmd', 'connectivity', 'airplane-mode', enable_disable(am)])!
 	}
 	if w := cond.wifi {
-		s.adb_exec('shell svc wifi ${enable_disable(w)}')!
+		s.adb_exec(['shell', 'svc', 'wifi', enable_disable(w)])!
 	}
 	if d := cond.data {
-		s.adb_exec('shell svc data ${enable_disable(d)}')!
+		s.adb_exec(['shell', 'svc', 'data', enable_disable(d)])!
 	}
 	if cond.speed != '' {
-		s.adb_exec('emu network speed ${cond.speed}')!
+		s.adb_exec(['emu', 'network', 'speed', cond.speed])!
 	}
 	if cond.delay != '' {
-		s.adb_exec('emu network delay ${cond.delay}')!
+		s.adb_exec(['emu', 'network', 'delay', cond.delay])!
 	}
 }
 

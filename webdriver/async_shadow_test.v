@@ -356,7 +356,7 @@ fn test_shadow_root_interaction() {
 <body>
 	<div id="host"></div>
 	<scr' +
-		'ipt>
+			'ipt>
 		var host = document.getElementById("host");
 		var shadowRoot = host.attachShadow({mode: "open"});
 		shadowRoot.innerHTML = `
@@ -367,7 +367,7 @@ fn test_shadow_root_interaction() {
 			shadowRoot.getElementById("result").textContent = "Clicked!";
 		});
 	</scr' +
-		'ipt>
+			'ipt>
 </body>
 </html>'
 

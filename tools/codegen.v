@@ -224,7 +224,7 @@ fn record_web(args []string) ! {
 // first_adb_device returns the first device id reported by `adb devices`, or
 // '' if none are attached.
 fn first_adb_device() string {
-	r := os.execute('adb devices')
+	r := os.exec(['adb', 'devices'])
 	if r.exit_code != 0 {
 		return ''
 	}

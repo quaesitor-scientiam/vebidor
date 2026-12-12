@@ -74,7 +74,7 @@ fn run() ! {
 // airplane_state reads the airplane-mode global setting straight off the
 // device for verification (independent of the library under test).
 fn airplane_state(udid string) string {
-	return os.execute('adb -s ${udid} shell settings get global airplane_mode_on').output.trim_space()
+	return os.exec(['adb', '-s', udid, 'shell', 'settings', 'get', 'global', 'airplane_mode_on']).output.trim_space()
 }
 
 fn main() {

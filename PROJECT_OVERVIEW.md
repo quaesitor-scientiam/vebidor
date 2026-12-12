@@ -89,8 +89,8 @@ driver you start yourself.
 ## Testing
 
 - Unit/integration tests live alongside the code as `*_test.v` files
-  (`webdriver/`, `mobile/`) plus root-level `integration_test.v` and
-  `simple_test.v`.
+  (`webdriver/`, `mobile/`) plus root-level `integration_test.v`; the
+  standalone `examples/simple_check.v` is a `main` program (`v run examples/simple_check.v`).
 - `run_tests.vsh` / `run_quick_tests.vsh` drive the suites;
   `cleanup_browsers.vsh` kills stray browser/driver processes.
 - Web tests need a browser + matching WebDriver (see

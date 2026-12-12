@@ -115,11 +115,11 @@ pub fn install_uia2(udid string, server_apk string, server_test_apk string) ! {
 	if !os.exists(server_test_apk) {
 		return error('uia2_server_test_apk not found: ${server_test_apk}')
 	}
-	r1 := os.execute('${adb} -s ${udid} install -r ${server_apk}')
+	r1 := os.exec([adb, '-s', udid, 'install', '-r', server_apk])
 	if r1.exit_code != 0 {
 		return error('adb install ${server_apk} failed: ${r1.output.trim_space()}')
 	}
-	r2 := os.execute('${adb} -s ${udid} install -r ${server_test_apk}')
+	r2 := os.exec([adb, '-s', udid, 'install', '-r', server_test_apk])
 	if r2.exit_code != 0 {
 		return error('adb install ${server_test_apk} failed: ${r2.output.trim_space()}')
 	}
@@ -153,7 +153,7 @@ pub fn start_uia2_server(udid string) !&os.Process {
 // to `localhost:<port>` reach the on-device UiA2 server.
 pub fn forward_port(udid string, port int) ! {
 	adb := detect_adb()!
-	res := os.execute('${adb} -s ${udid} forward tcp:${port} tcp:${port}')
+	res := os.exec([adb, '-s', udid, 'forward', 'tcp:${port}', 'tcp:${port}'])
 	if res.exit_code != 0 {
 		return error('adb forward tcp:${port} failed (exit ${res.exit_code}): ${res.output.trim_space()}')
 	}

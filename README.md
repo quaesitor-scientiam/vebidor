@@ -574,8 +574,7 @@ v run integration_test.v
 
 ### Run Simple Standalone Test
 ```bash
-v simple_test.v
-.\simple_test.exe
+v run examples/simple_check.v
 ```
 
 ## 📊 Latency Benchmark

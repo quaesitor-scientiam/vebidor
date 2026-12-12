@@ -45,8 +45,7 @@ fn run() ! {
 	server_apk := os.getenv('UIA2_SERVER_APK')
 	test_apk := os.getenv('UIA2_SERVER_TEST_APK')
 	if udid == '' || server_apk == '' || test_apk == '' {
-		return error(
-			'Set ANDROID_UDID, UIA2_SERVER_APK, UIA2_SERVER_TEST_APK env vars before running.\n' +
+		return error('Set ANDROID_UDID, UIA2_SERVER_APK, UIA2_SERVER_TEST_APK env vars before running.\n' +
 			'See the header comment of this file for details.')
 	}
 

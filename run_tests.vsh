@@ -24,7 +24,7 @@ fn main() {
 	println('\033[36m========================================\033[0m')
 	println('\033[36mRunning Unit Tests\033[0m')
 	println('\033[36m========================================\033[0m')
-	if os.system('v test webdriver/') != 0 {
+	if os.system_args(['v', 'test', 'webdriver/']) != 0 {
 		println('\033[31m❌ Unit tests failed\033[0m')
 		exit(1)
 	}
@@ -34,7 +34,7 @@ fn main() {
 	println('\033[36m========================================\033[0m')
 	println('\033[36mRunning Integration Tests\033[0m')
 	println('\033[36m========================================\033[0m')
-	if os.system('v test integration_test.v') != 0 {
+	if os.system_args(['v', 'test', 'integration_test.v']) != 0 {
 		println('\033[31m❌ Integration tests failed\033[0m')
 		exit(1)
 	}

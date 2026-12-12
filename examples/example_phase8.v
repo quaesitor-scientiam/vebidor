@@ -65,15 +65,8 @@ fn run_demo() ! {
 	test_html1 := '<!DOCTYPE html><html><head><title>Async Test</title></head><body><h1>Async Demo Page</h1></body></html>'
 	wd.get('data:text/html;charset=utf-8,${test_html1}')!
 
-	script3 := '
-		var callback = arguments[arguments.length - 1];
-		fetch("https://jsonplaceholder.typicode.com/users/1")
-			.then(response => response.json())
-			.then(data => callback(data.name))
-			.catch(err => callback("Error: " + err));
-	'
-
-	// Note: This may fail in headless mode without network, so we'll use a simpler promise
+	// A self-contained promise rather than a network fetch, which fails in
+	// headless mode without network access.
 	script3_simple := '
 		var callback = arguments[arguments.length - 1];
 		new Promise(function(resolve) {

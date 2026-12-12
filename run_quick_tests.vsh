@@ -24,7 +24,7 @@ fn main() {
 	// Run quick tests
 	println('\033[36mRunning quick tests (2 browser sessions)...\033[0m')
 	start_ms := time.now().unix_milli()
-	exit_code := os.system('v test webdriver/quick_test.v')
+	exit_code := os.system_args(['v', 'test', 'webdriver/quick_test.v'])
 	elapsed := f64(time.now().unix_milli() - start_ms) / 1000.0
 
 	println('')
@@ -38,5 +38,5 @@ fn main() {
 	// Cleanup
 	println('')
 	println('\033[33mRunning cleanup...\033[0m')
-	os.system('v run cleanup_browsers.vsh')
+	os.system_args(['v', 'run', 'cleanup_browsers.vsh'])
 }

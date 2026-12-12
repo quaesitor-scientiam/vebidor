@@ -1,5 +1,26 @@
 # WebDriver V Library - Changelog
 
+## [Unreleased]
+
+### ⚠️ Breaking
+
+- `mobile.MobileSession.on_close_cmds` is now `[][]string`, one argument
+  vector per command (program first), instead of `[]string` shell command
+  lines. Commands no longer pass through a shell, so arguments containing
+  spaces or shell metacharacters reach the program unchanged. Migrate
+  `'adb -s emu forward --remove tcp:6790'` to
+  `['adb', '-s', 'emu', 'forward', '--remove', 'tcp:6790']`.
+
+### 🔧 Changed
+
+- All host process calls (adb, xcrun, go-ios, pwsh, and the `.vsh` runners)
+  use `os.exec` / `os.system_args` with argument arrays. Current V deprecates
+  `os.execute` / `os.system`, and `-prod` builds treat the deprecation as an
+  error.
+- `simple_test.v` moved to `examples/simple_check.v`: it is a `main` program,
+  and current V refuses a `_test.v` file without `test_` functions. It leaves
+  the root folder because a second `main` there would break `integration_test.v`.
+
 ## [5.1.0] - 2026-06-03 - Codegen / session recorder (web + mobile)
 
 A **codegen recorder** that turns a live session into runnable vebidor

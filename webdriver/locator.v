@@ -21,7 +21,7 @@ pub:
 	using       string // 'css selector' | 'xpath' | 'link text' | ...
 	value       string
 	parent      &Locator = unsafe { nil } // for chained / scoped locators
-	index       int      = -1             // -1 = first match; >=0 = nth match
+	index       int      = -1           // -1 = first match; >=0 = nth match
 	timeout_ms  int      = default_timeout_ms
 	interval_ms int      = default_poll_ms
 }
