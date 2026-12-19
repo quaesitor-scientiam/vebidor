@@ -27,11 +27,15 @@ See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the full map and
 ## Building & testing
 
 - Offline suites (no browser/device needed): `v test webdriver/codegen_test.v`,
-  `v test mobile/selectors_test.v`, `v test mobile/codegen_capture_test.v`.
+  `v test mobile/selectors_test.v`, `v test mobile/codegen_capture_test.v`,
+  `v test mobile/app_adb_test.v`, `v test mobile/process_argv_test.v`,
+  `v test tests/` (process calls of `tools/` and the `.vsh` scripts, against
+  fake programs on PATH).
 - Everything else in `webdriver/` is a **live integration test** — needs a
   matching WebDriver (EdgeDriver/ChromeDriver port 9515, GeckoDriver 4444) and
   browser. Runners: `run_tests.vsh`, `run_quick_tests.vsh`; stray-process
-  cleanup: `cleanup_browsers.vsh`. There is no mock transport, so protocol
+  cleanup: `cleanup_browsers.vsh` (needs `pwsh`; stops headless and
+  remote-debugging Edge, in use or not). There is no mock transport, so protocol
   code cannot currently be unit-tested offline.
 - **There is no CI** — nothing runs on push. Run the offline suites at minimum
   after any change to codegen, selectors, or mobile capture.

@@ -89,10 +89,13 @@ driver you start yourself.
 ## Testing
 
 - Unit/integration tests live alongside the code as `*_test.v` files
-  (`webdriver/`, `mobile/`) plus root-level `integration_test.v`; the
+  (`webdriver/`, `mobile/`) plus root-level `integration_test.v`, and
+  `tests/` for `tools/` and the `.vsh` scripts (offline); the
   standalone `examples/simple_check.v` is a `main` program (`v run examples/simple_check.v`).
 - `run_tests.vsh` / `run_quick_tests.vsh` drive the suites;
-  `cleanup_browsers.vsh` kills stray browser/driver processes.
+  `cleanup_browsers.vsh` stops Edge processes started with `--headless` or
+  `--remote-debugging-port`, in use or not. It needs PowerShell 7 (`pwsh`), and
+  so does `run_quick_tests.vsh`, which runs it.
 - Web tests need a browser + matching WebDriver (see
   [TEST_ENVIRONMENT_SETUP.md](TEST_ENVIRONMENT_SETUP.md)); mobile tests need a
   running WDA or UiAutomator2 server (see [MOBILE_TESTING.md](MOBILE_TESTING.md)).

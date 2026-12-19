@@ -70,14 +70,15 @@ each links to the code or doc it concerns.
    sharing rather than duplicated.
 
    **Separately discovered while wiring this up (unrelated to this feature,
-   noted for awareness):** `tools/` has no `v test`-able surface — it holds
+   noted for awareness):** no test can be compiled inside `tools/` — it holds
    two separate `module main` programs (`codegen.v`, `start_edgedriver.v`)
    that collide on a duplicate `fn main()` the moment any file in that
    directory is compiled together for testing. A `derive_out_path`/`has_flag`
    offline test was attempted and dropped for this reason; those two pure
    helpers are covered by the live verification above instead. Splitting
    `tools/` into per-tool subdirectories would fix this generally, but is out
-   of scope here.
+   of scope here. [tests/scripts_test.v](tests/scripts_test.v) later got around
+   it by testing copies of the tools (see "Tools and scripts" below).
 
 ## Known functional limitations
 
@@ -160,9 +161,8 @@ each links to the code or doc it concerns.
 3. **No CI.** There is no `.github/workflows` (or equivalent); all tests run
    manually via [run_tests.vsh](run_tests.vsh) /
    [run_quick_tests.vsh](run_quick_tests.vsh). Even the offline suites
-   (`codegen_test.v`, `mobile/selectors_test.v`,
-   `mobile/codegen_capture_test.v`) — which need no browser or device — are not
-   run automatically on push.
+   (listed in [CLAUDE.md](CLAUDE.md) "Building & testing") — which need no
+   browser or device — are not run automatically on push.
 4. **Regression-watch patterns** (previously fixed real bugs; preserve in any
    rewrite, and see "Missing tests" — neither has an offline guard):
    - *Element refs in `execute_script` args* must be sent as the W3C magic-key
@@ -205,10 +205,18 @@ live integration tests, plus offline codegen tests. Nothing covers:
 
 ### Mobile (`mobile/`)
 
-Only two test files exist, both offline:
-[selectors_test.v](mobile/selectors_test.v) (escaping, role mapping) and
+All test files are offline:
+[selectors_test.v](mobile/selectors_test.v) (escaping, role mapping),
 [codegen_capture_test.v](mobile/codegen_capture_test.v) (scaling, getevent
-parsing, hit-testing, synthesis). Untested:
+parsing, hit-testing, synthesis), and
+[app_adb_test.v](mobile/app_adb_test.v) /
+[process_argv_test.v](mobile/process_argv_test.v), which run the host-tool
+calls (adb, `xcrun simctl`, go-ios) against a fake program on PATH and check
+each argument vector and how its output and exit code are read. Those cover
+the Android paths of app.v and device_state.v, `install_uia2` / `forward_port`,
+`boot_simulator` / `start_wda_device` (macOS only) and the `close()` command
+loop; `launch_android_spawn` needs a live UiAutomator2 server and is not
+covered. Untested beyond those calls:
 
 - [session.v](mobile/session.v), [device.v](mobile/device.v),
   [device_state.v](mobile/device_state.v), [gestures.v](mobile/gestures.v),
@@ -224,6 +232,20 @@ parsing, hit-testing, synthesis). Untested:
   unit-tested offline against canned JSON.
 - **iOS end-to-end**: no live verification of the iOS path at all (WDA session,
   gestures, codegen REPL) — Android has an on-emulator round-trip; iOS does not.
+
+### Tools and scripts
+
+[tests/scripts_test.v](tests/scripts_test.v) runs the process calls of
+`tools/start_edgedriver.v` (Edge and EdgeDriver version lookup),
+`tools/codegen.v` (`first_adb_device`) and the three root `.vsh` scripts
+against fake programs on PATH, offline. Not covered:
+
+- `try_edge_version_fallback` in
+  [start_edgedriver.v](tools/start_edgedriver.v) only looks at two fixed
+  `C:\Program Files…\msedge.exe` paths, where a test cannot place a fake. The
+  tests that reach it (both registry lookups failing) replace it with a
+  stand-in.
+- The rest of each tool (`main`, starting EdgeDriver, the recording flows).
 
 ### Environment constraints on the existing suites
 

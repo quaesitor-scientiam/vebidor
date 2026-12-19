@@ -1,6 +1,7 @@
 module main
 
-// fake_adb stands in for adb, xcrun and go-ios in mobile/app_adb_test.v, which
+// fake_adb stands in for the programs that mobile/app_adb_test.v (adb, xcrun,
+// go-ios) and tests/scripts_test.v (pwsh, v, adb, msedgedriver) run. Each test
 // builds it once and copies it under each name. It appends the name it was
 // started under (without `.exe`) and its arguments, tab-separated, as one line
 // to the file FAKE_ADB_LOG, then answers from the rules in FAKE_ADB_SCRIPT: one

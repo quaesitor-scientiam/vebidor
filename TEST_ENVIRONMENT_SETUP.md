@@ -421,7 +421,7 @@ v run example_phase8.v
 1. The automated script (`v run start_edgedriver.v`) will detect this automatically
 2. Check Edge version manually:
    ```bash
-   powershell -Command "(Get-Item 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe').VersionInfo.ProductVersion"
+   pwsh -NoProfile -Command "(Get-Item 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe').VersionInfo.ProductVersion"
    ```
 3. Download matching EdgeDriver version from:
    https://developer.microsoft.com/en-us/microsoft-edge/tools/webdriver/

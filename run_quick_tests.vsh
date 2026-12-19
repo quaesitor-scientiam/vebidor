@@ -38,5 +38,8 @@ fn main() {
 	// Cleanup
 	println('')
 	println('\033[33mRunning cleanup...\033[0m')
-	os.system_args(['v', 'run', 'cleanup_browsers.vsh'])
+	if os.system_args(['v', 'run', 'cleanup_browsers.vsh']) != 0 {
+		println('\033[31m❌ Cleanup failed\033[0m')
+		exit(1)
+	}
 }

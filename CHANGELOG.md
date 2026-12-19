@@ -21,6 +21,19 @@
   and current V refuses a `_test.v` file without `test_` functions. It leaves
   the root folder because a second `main` there would break `integration_test.v`.
 
+### 🐛 Fixed
+
+- `cleanup_browsers.vsh` now calls `pwsh -NoProfile`. Under Windows PowerShell
+  5.1 its command-line filter matched nothing, so leftover headless or
+  remote-debugging Edge processes were never stopped. It needs PowerShell 7,
+  and stops Edge processes started with `--headless` or
+  `--remote-debugging-port`, including those still in use. It does not see a
+  process whose command line it may not read, such as one of another account.
+  It prints an error and exits 1 when `pwsh` is missing or fails, when its
+  answer is not a number, and when a process could not be stopped.
+- `run_quick_tests.vsh` now exits 1 when the cleanup fails, so it needs `pwsh`
+  on every platform.
+
 ## [5.1.0] - 2026-06-03 - Codegen / session recorder (web + mobile)
 
 A **codegen recorder** that turns a live session into runnable vebidor
